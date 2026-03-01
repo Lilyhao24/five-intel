@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>五维情报站 · 林钢专属</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#FDFCF9;font-family:'Noto Sans SC',-apple-system,'Helvetica Neue',sans-serif;color:#1a1a1a;-webkit-font-smoothing:antialiased}
+  ::selection{background:#FDEBD0}
+  input,textarea,button{font-family:inherit}
+  input::placeholder,textarea::placeholder{color:#C8C2B8}
+  textarea{resize:vertical}
+  @keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect} = React;
+
+const DIMS=["政治地缘","宏观经济","产业商业","科技创新","社会风险"];
+const PERIODS=["今日","本周","本月"];
+const OC="#E07A2F";
+const OC_L="#FDF3EB";
+const LVL_DOT=["#D4CFC7","#E5933A","#D94F4F"];
+
+const NEWS={
+"政治地缘":{"今日":[
+{t:"特朗普威胁对委内瑞拉实施军事行动",s:"路透社 · 3h前",lvl:2,url:"https://www.reuters.com",body:"特朗普在社交媒体暗示不排除对委内瑞拉进行军事干预，要求马杜罗政府在48小时内回应美方条件。",why:"委内瑞拉拥有全球最大已探明石油储量。美国希望在能源供应链中增加筹码，同时转移国内经济争议的注意力。大量委内瑞拉移民问题已成为美国国内政治焦点。",logic:"特朗普的外交模式是「极限施压→谈判」。先放出最激进的信号制造恐慌和筹码，再在实际行动前寻求交易。和他对朝鲜、伊朗的策略一脉相承。关键判断：看是否有实际军事部署调动，如果只是社交媒体发言，大概率是施压策略。",next:"短期：委内瑞拉可能做出部分让步。中期：如果马杜罗不回应，美国可能加码经济制裁而非直接军事行动。对中国影响：委内瑞拉是中国在拉美的重要能源合作伙伴，可能影响中委石油贸易结算。"},
+{t:"文化产业数字化转型补贴政策出台",s:"新华社 · 5h前",lvl:1,url:"https://www.xinhuanet.com",body:"国务院发文支持文化产业数字化，视频制作企业可申请最高50万元专项补贴。",why:"经济转型期，文化产业被定位为「新增长极」。政府通过补贴引导资本和人才进入数字内容领域。",logic:"自上而下的产业政策驱动。历史规律：补贴出台后6-12个月是最佳申请窗口期，之后门槛逐步提高，早期申请者通过率最高。",next:"预计3-4月各省市出台配套细则。视频行业将出现一波补贴驱动型项目立项潮。"},
+{t:"以色列对伊朗核设施实施精准打击",s:"BBC · 1h前",lvl:2,url:"https://www.bbc.com/news",body:"以色列空军对伊朗纳坦兹核设施发动空袭，伊朗称损失有限并誓言报复。联合国安理会紧急会议召开中。",why:"伊朗核计划接近武器级浓缩铀门槛，以色列视其为「存在性威胁」。美国新政府默许态度给了以色列行动窗口。",logic:"以色列的「先发制人」战略——宁可承受国际谴责也不允许敌对国家获得核武器（参考1981年空袭伊拉克核反应堆）。关键变量：伊朗的报复形式决定局势走向。",next:"油价短期飙升（预计+8-15%）。中东航线物流成本上升。中国作为伊朗最大贸易伙伴将面临外交选边压力。"}
+],"本周":[
+{t:"本周地缘格局：美国多线施压 + 中东紧张升级",s:"周报",lvl:2,url:null,body:"特朗普对委内瑞拉、格陵兰、巴拿马运河同时施压，以色列空袭伊朗核设施。",why:"美国重建「单极霸权」叙事，多点同时施压测试各方底线。以色列借美国政策窗口推进安全战略。",logic:"表面混乱实有迹可循：特朗普多线施压为建立谈判筹码，重新定义全球利益分配。各方都有克制动力，全面战争概率仍低。",next:"国际局势持续动荡但可控。关注油价和美元走势作为间接影响指标。"}
+],"本月":[
+{t:"2月国际格局月评：「后规则时代」加速到来",s:"月度深度",lvl:2,url:null,body:"传统国际规则体系进一步瓦解。从特朗普讨论「购买格陵兰」到以色列先发制人，国际准则被实力逻辑取代。",why:"二战后国际秩序被大国竞争逻辑侵蚀。美国从秩序维护者转变为挑战者。",logic:"不再是「规则vs违规」，而是「谁有能力定义新规则」。实力（军事+经济+技术）成为最终话语权。中国策略：战略定力+加速自主可控。",next:"3月关注：两会外交定调、美对华关税升级、中东是否全面冲突。影响路径：国际局势→油价/汇率→国内经济→客户预算。"}
+]},
+"宏观经济":{"今日":[
+{t:"央行MLF利率下调10个基点至2.35%",s:"央行 · 3h前",lvl:2,url:"http://www.pbc.gov.cn",body:"释放明确宽松信号，LPR预计同步下调。",why:"经济复苏不及预期，房地产仍在底部，需要进一步降低融资成本。中美利差倒挂收窄给了操作空间。",logic:"传导链：MLF引导LPR下行→企业贷款成本降低→刺激投资消费→经济回暖。大约需要2-3个月传导。关键看信贷数据是否跟上。",next:"本月LPR预计下调5-10bp。融资环境改善，客户资金压力缓解，广告预算Q2有望回升。"},
+{t:"2月制造业PMI回升至51.2",s:"统计局 · 6h前",lvl:1,url:"https://www.stats.gov.cn",body:"连续三月站上荣枯线，新订单改善明显，企业信心持续恢复。",why:"降息效果开始显现，叠加春节后复工需求。但恢复力度仍弱于2019年同期水平。",logic:"PMI是领先指标，连续3月扩张意味着经济底部基本确认。但从「止跌」到「回升」还需政策持续发力。",next:"Q2是关键观察期。如果3月信贷和消费继续改善，复苏可确认。否则可能需要更大力度财政刺激。"}
+],"本周":[
+{t:"降息信号明确，市场等待政策传导",s:"周报",lvl:1,url:null,body:"货币政策转向宽松，但实体经济响应尚需时间。",why:"政策层面已「尽力」，但企业和消费者信心恢复需要时间。核心矛盾是「有钱不敢借」而非「借不到钱」。",logic:"降息是必要非充分条件。历史经验：从降息到信贷扩张到经济回暖，平均滞后2-4个月。",next:"如果3月数据改善，复苏确认。否则预计会有更大力度财政刺激出台。"}
+],"本月":[
+{t:"2月宏观月报：政策底已现，经济底待确认",s:"月度深度",lvl:1,url:null,body:"降息20bp累计，PMI稳定扩张，但房地产和消费仍偏弱。",why:"从「投资驱动」到「消费驱动」的转型阵痛。旧引擎减速，新引擎尚未接棒。",logic:"短期看政策（已宽松），中期看信心（待修复），长期看结构转型。目前：政策已发力、信心待修复。",next:"3月两会将释放更多信号。重点关注GDP增速目标和财政赤字率。"}
+]},
+"产业商业":{"今日":[
+{t:"抖音发布2026创作者分成新规",s:"抖音官方 · 1h前",lvl:2,url:"https://www.douyin.com",body:"分成比例上调15%，但原创度审核更严格，AI生成内容须标注。",why:"抖音面临创作者流失到竞品 + AI内容泛滥两重压力。提高分成留人，收紧审核保质。",logic:"平台核心逻辑：内容质量→用户留存→广告收入。抖音判断「质」比「量」重要，专业创作者议价权在上升。",next:"短期：低质量创作者被淘汰。中期：专业团队价值被重新定价。AI标注可能成为行业标准。"},
+{t:"Netflix宣布进军中国竖屏短剧",s:"36氪 · 4h前",lvl:1,url:"https://36kr.com",body:"投资10亿与国内MCN合作，首批项目Q2启动。",why:"Netflix全球增长放缓需新增长点。中国短剧在海外爆发，Netflix希望从源头掌控内容供给。",logic:"海外平台入华模式：资本+渠道换内容。Netflix带来海外分发能力，换取中国团队的效率和创意。",next:"Q2首批招标启动。具备国际化制作能力的团队有先发优势。"}
+],"本周":[
+{t:"行业拐点：从流量竞争转向品质竞争",s:"周报",lvl:2,url:null,body:"抖音收紧质量门槛、Netflix入局、小红书视频化——三个信号同向。",why:"短视频经过5年野蛮生长，用户审美疲劳，平台需差异化，品牌方要求更高ROI。",logic:"行业演进路径：蓝海→红海→洗牌→头部集中。当前：红海→洗牌转折点。",next:"未来12个月是格局重塑窗口。突围路径：专业化、差异化、国际化。"}
+],"本月":[
+{t:"2月产业月报：专业化拐点确认",s:"月度深度",lvl:1,url:null,body:"三大平台同步收紧质量门槛，海外巨头加速入华。「去粗取精」开始。",why:"增量转存量的必然。用户增长放缓，平台竞争从「抢用户」变为「抢时长」，靠内容质量。",logic:"平台提高门槛→低质供给出清→优质供给溢价→行业集中度提升。所有内容行业的演进规律。",next:"3月完成能力评估和战略定位。关键问题：自己的不可替代性是什么？"}
+]},
+"科技创新":{"今日":[
+{t:"Sora 2.0发布：60秒4K视频生成",s:"OpenAI · 30min前",lvl:2,url:"https://openai.com/sora",body:"支持角色一致性、镜头语言控制和风格迁移，API已开放。",why:"OpenAI布局：文本→图像→视频→多模态Agent。竞争对手追赶倒逼加快迭代。",logic:"冲击路径：先替代最标准化环节（概念视频、产品演示），再渗透创意环节。完全替代短期不会，但AI辅助将成标配。",next:"3个月内：概念视频成本下降60-80%。6个月：客户要求供应商具备AI能力。12个月：定价体系重新定义。"},
+{t:"DaVinci Resolve 20集成AI剪辑助手",s:"Blackmagic · 5h前",lvl:1,url:"https://www.blackmagicdesign.com",body:"AI自动粗剪、智能调色、语音驱动编辑，后期效率预计提升40%。",why:"后期软件竞争白热化，AI集成已成为差异化竞争的核心。",logic:"工具升级→效率提升→成本下降→行业门槛变化。专业剪辑师的价值从「操作技能」转向「审美判断」。",next:"建议团队尽快学习新功能，抢占效率红利。"}
+],"本周":[
+{t:"AI视频元年正式开启",s:"周报",lvl:2,url:null,body:"Sora 2.0 + DaVinci AI——生产端和后期端同时被AI重塑。",why:"算力成本下降+模型突破+商业需求拉动，三条件同时满足。",logic:"技术采纳曲线：否认→观望→试用→标配→依赖。行业在「观望→试用」转折点。先行者获12-18个月优势。",next:"Q2优先事项：AI工具评估+团队培训。这是「多快用好」的问题。"}
+],"本月":[
+{t:"2月技术月报：三款AI视频产品同月突破商用门槛",s:"月度深度",lvl:2,url:null,body:"Sora 2.0、Runway Gen-4、Pika 2.0集中发布。",why:"不是巧合，是技术积累到临界点的集中释放。类比2022年ChatGPT之于文本AI。",logic:"判断技术影响框架：①降低成本 ②提升效率 ③创造新可能。AI视频三项皆是，影响将全面性。",next:"3月必须完成：技术栈评估→团队升级→客户沟通→定价重思考。不适应就淘汰的窗口。"}
+]},
+"社会风险":{"今日":[
+{t:"某饮料品牌广告因文化争议紧急撤回",s:"微博 · 2h前",lvl:0,url:"https://weibo.com",body:"涉及文化敏感性问题引发舆论风暴，品牌已道歉。",why:"品牌追求「出圈」时触碰文化敏感地带。社交媒体时代争议传播远超品牌反应速度。",logic:"品牌危机演化：争议曝光→社媒放大→主流媒体跟进→道歉→消退（通常3-5天）。反应迟钝会延长周期。",next:"事件消退中。可能产生公关视频需求。启示：内容审核服务价值在上升。"},
+{t:"华北地区暴雪橙色预警",s:"气象台 · 4h前",lvl:0,url:"http://www.cma.gov.cn",body:"北京河北持续降雪3天，交通和物流受影响。",why:"季节性极端天气。",logic:"可预测风险，提前准备即可。",next:"如有华北拍摄项目需立即调整排期并通知客户。"}
+],"本周":[
+{t:"本周风险：低，但3月需预警",s:"周报",lvl:0,url:null,body:"无重大风险。但3月两会期间内容审核将阶段性收紧。",why:"每年两会前后是审核最严格时期，属政治周期性风险。可预测可准备。",logic:"风险节奏：两会期→国庆期→重大政治事件期。窗口内避免敏感选题，过后恢复正常。",next:"3月第1周完成敏感内容排查，敏感选题延后到3月下旬。"}
+],"本月":[
+{t:"2月风险月报：平稳过渡，备战3月",s:"月度深度",lvl:0,url:null,body:"风险水平低。品牌危机带来2次公关需求。3月两会是年度第一个风险高峰。",why:"春节后过渡期，社会运转未完全恢复，风险事件概率低。3月两会+国际局势升温，风险上升。",logic:"风险管理核心：不是消除而是提前准备。可预见的周期性风险提前调整即可，突发事件保持快速响应能力。",next:"3月行动：①敏感内容排查 ②应急公关方案模板 ③关注两会对内容行业新要求。"}
+]}
+};
+
+function App(){
+  const[page,setPage]=useState("intel");
+  const[dim,setDim]=useState(0);
+  const[period,setPeriod]=useState(0);
+  const[openNews,setOpenNews]=useState(null);
+  const[openSec,setOpenSec]=useState(null);
+  const[allNotes,setAllNotes]=useState([
+    {id:"n1",text:"特朗普的「极限施压→谈判」模式和商业谈判逻辑相似，可以用在客户管理上吗？",ts:Date.now()-86400000,newsTitle:"特朗普威胁对委内瑞拉实施军事行动"},
+    {id:"n2",text:"Sora 2.0对我的直接威胁：概念视频业务可能6个月内被替代。需要尽快建立AI能力壁垒。",ts:Date.now()-3600000,newsTitle:"Sora 2.0发布：60秒4K视频生成"},
+  ]);
+  const[newsNoteInput,setNewsNoteInput]=useState({});
+  const[freeNoteInput,setFreeNoteInput]=useState("");
+  const[editingNoteId,setEditingNoteId]=useState(null);
+  const[editingNoteText,setEditingNoteText]=useState("");
+  const[plans,setPlans]=useState([
+    {id:"p1",text:"注册Sora 2.0 API并完成首次测试",done:false},
+    {id:"p2",text:"整理文化产业补贴申请材料",done:false},
+    {id:"p3",text:"排查3月两会期间敏感内容",done:false},
+    {id:"p4",text:"研读抖音新规全文",done:true},
+    {id:"p5",text:"调研Netflix中国团队联系方式",done:false},
+  ]);
+  const[newPlanText,setNewPlanText]=useState("");
+  const[editingPlanId,setEditingPlanId]=useState(null);
+  const[editingPlanText,setEditingPlanText]=useState("");
+  const[ready,setReady]=useState(false);
+
+  useEffect(()=>{setReady(true)},[]);
+
+  const items=NEWS[DIMS[dim]]?.[PERIODS[period]]||[];
+  const now=new Date();
+  const uid=()=>Math.random().toString(36).slice(2,9);
+
+  const addNewsNote=(newsTitle)=>{const val=newsNoteInput[newsTitle]?.trim();if(!val)return;setAllNotes(p=>[{id:uid(),text:val,ts:Date.now(),newsTitle},...p]);setNewsNoteInput(p=>({...p,[newsTitle]:""}));};
+  const addFreeNote=()=>{if(!freeNoteInput.trim())return;setAllNotes(p=>[{id:uid(),text:freeNoteInput.trim(),ts:Date.now()},...p]);setFreeNoteInput("");};
+  const deleteNote=(id)=>setAllNotes(p=>p.filter(n=>n.id!==id));
+  const startEditNote=(note)=>{setEditingNoteId(note.id);setEditingNoteText(note.text);};
+  const saveEditNote=()=>{if(!editingNoteText.trim())return;setAllNotes(p=>p.map(n=>n.id===editingNoteId?{...n,text:editingNoteText.trim()}:n));setEditingNoteId(null);};
+  const addPlan=()=>{if(!newPlanText.trim())return;setPlans(p=>[{id:uid(),text:newPlanText.trim(),done:false},...p]);setNewPlanText("");};
+  const deletePlan=(id)=>setPlans(p=>p.filter(x=>x.id!==id));
+  const togglePlan=(id)=>setPlans(p=>p.map(x=>x.id===id?{...x,done:!x.done}:x));
+  const startEditPlan=(plan)=>{setEditingPlanId(plan.id);setEditingPlanText(plan.text);};
+  const saveEditPlan=()=>{if(!editingPlanText.trim())return;setPlans(p=>p.map(x=>x.id===editingPlanId?{...x,text:editingPlanText.trim()}:x));setEditingPlanId(null);};
+  const notesForNews=(title)=>allNotes.filter(n=>n.newsTitle===title);
+
+  const s={
+    wrap:{maxWidth:600,margin:"0 auto",padding:"0 20px"},
+    tab:(active)=>({flex:1,background:"none",border:"none",padding:"12px 0 13px",borderBottom:active?`2px solid ${OC}`:"2px solid transparent",fontSize:14,fontWeight:active?600:400,color:active?OC:"#aaa",cursor:"pointer",fontFamily:"inherit",transition:"all 0.15s"}),
+    dimTab:(active)=>({flex:1,background:"none",border:"none",padding:"10px 2px 11px",borderBottom:active?`2px solid ${OC}`:"2px solid transparent",fontSize:12.5,fontWeight:active?600:400,color:active?"#1a1a1a":"#b0b0b0",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap",transition:"all 0.15s"}),
+    pill:(active)=>({background:active?OC:"transparent",color:active?"white":"#aaa",border:"none",borderRadius:20,padding:"4px 14px",fontSize:12,fontWeight:500,cursor:"pointer",fontFamily:"inherit",transition:"all 0.15s"}),
+    btn:{background:OC,color:"white",border:"none",borderRadius:6,padding:"5px 12px",fontSize:12,fontWeight:500,cursor:"pointer",fontFamily:"inherit",flexShrink:0},
+    btnSm:{background:OC,color:"white",border:"none",borderRadius:5,padding:"3px 10px",fontSize:11,cursor:"pointer",fontFamily:"inherit"},
+    btnCancel:{background:"none",border:"1px solid #ddd",borderRadius:5,padding:"3px 8px",fontSize:11,color:"#aaa",cursor:"pointer",fontFamily:"inherit"},
+  };
+
+  return React.createElement("div",{style:{minHeight:"100vh",background:"#FDFCF9"}},
+    React.createElement("div",{style:s.wrap},
+
+      // Header
+      React.createElement("header",{style:{padding:"28px 0 0",opacity:ready?1:0,transition:"opacity 0.4s"}},
+        React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-end"}},
+          React.createElement("h1",{style:{fontSize:21,fontWeight:700,letterSpacing:"0.03em"}},"五维情报站"),
+          React.createElement("span",{style:{fontSize:13,color:"#999"}},now.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"short"}))
+        ),
+        React.createElement("div",{style:{height:2,background:OC,marginTop:14}}),
+        React.createElement("div",{style:{display:"flex",borderBottom:"1px solid #EDEBE7"}},
+          ["情报","笔记","计划"].map((label,i)=>{
+            const id=["intel","notes","plans"][i];
+            return React.createElement("button",{key:id,onClick:()=>setPage(id),style:s.tab(page===id)},label);
+          })
+        )
+      ),
+
+      // INTEL PAGE
+      page==="intel"&&React.createElement("div",null,
+        React.createElement("div",{style:{display:"flex",borderBottom:"1px solid #EDEBE7"}},
+          DIMS.map((d,i)=>React.createElement("button",{key:d,onClick:()=>{setDim(i);setOpenNews(null);setOpenSec(null);},style:s.dimTab(dim===i)},d))
+        ),
+        React.createElement("div",{style:{display:"flex",gap:2,padding:"10px 0 4px"}},
+          PERIODS.map((p,i)=>React.createElement("button",{key:p,onClick:()=>{setPeriod(i);setOpenNews(null);setOpenSec(null);},style:s.pill(period===i)},p))
+        ),
+        React.createElement("div",{key:`${dim}-${period}`,style:{paddingBottom:40}},
+          items.map((n,i)=>{
+            const isOpen=openNews===i;
+            const myNotes=notesForNews(n.t);
+            return React.createElement("article",{key:i,style:{padding:"18px 0",borderBottom:"1px solid #F0EDE8",animation:`enter 0.3s ease ${i*0.05}s both`}},
+              React.createElement("div",{onClick:()=>{setOpenNews(isOpen?null:i);setOpenSec(null);},style:{cursor:"pointer"}},
+                React.createElement("div",{style:{display:"flex",alignItems:"center",gap:7,marginBottom:6}},
+                  React.createElement("div",{style:{width:6,height:6,borderRadius:"50%",background:LVL_DOT[n.lvl],flexShrink:0}}),
+                  React.createElement("span",{style:{fontSize:12,color:"#aaa"}},n.s)
+                ),
+                React.createElement("h3",{style:{fontSize:16,fontWeight:600,lineHeight:1.6}},n.t)
+              ),
+              React.createElement("p",{style:{fontSize:14,color:"#777",lineHeight:1.8,marginTop:6}},n.body),
+              n.url&&React.createElement("a",{href:n.url,target:"_blank",rel:"noopener noreferrer",onClick:e=>e.stopPropagation(),style:{display:"inline-flex",alignItems:"center",gap:4,fontSize:12,color:OC,textDecoration:"none",marginTop:6,opacity:0.8}},"↗ 查看原文"),
+
+              isOpen&&React.createElement("div",{style:{marginTop:14,animation:"enter 0.2s ease"}},
+                [{key:"why",label:"为什么发生",icon:"◯",content:n.why},{key:"logic",label:"底层逻辑",icon:"△",content:n.logic},{key:"next",label:"下一步推演",icon:"◇",content:n.next}].map(sec=>
+                  React.createElement("div",{key:sec.key},
+                    React.createElement("div",{onClick:()=>setOpenSec(openSec===sec.key?null:sec.key),style:{display:"flex",alignItems:"center",gap:8,padding:"10px 0",cursor:"pointer",borderBottom:openSec===sec.key?"none":"1px solid #F5F3EF"}},
+                      React.createElement("span",{style:{fontSize:12,color:"#C8C2B8",width:16,textAlign:"center"}},sec.icon),
+                      React.createElement("span",{style:{fontSize:13,fontWeight:500,color:openSec===sec.key?OC:"#888",transition:"color 0.15s"}},sec.label),
+                      React.createElement("span",{style:{fontSize:10,color:"#ccc",marginLeft:"auto",transform:openSec===sec.key?"rotate(90deg)":"none",transition:"transform 0.15s"}},"▸")
+                    ),
+                    openSec===sec.key&&React.createElement("div",{style:{padding:"4px 0 14px 24px",borderBottom:"1px solid #F5F3EF",animation:"enter 0.2s ease"}},
+                      React.createElement("p",{style:{fontSize:14,color:"#555",lineHeight:1.9}},sec.content)
+                    )
+                  )
+                ),
+                // Notes under news
+                React.createElement("div",{style:{marginTop:12}},
+                  myNotes.length>0&&React.createElement("div",{style:{marginBottom:8}},
+                    myNotes.map(note=>React.createElement("div",{key:note.id,style:{display:"flex",alignItems:"flex-start",gap:8,padding:"8px 10px",background:OC_L,borderRadius:6,marginBottom:4}},
+                      React.createElement("span",{style:{color:OC,fontSize:12,marginTop:2,flexShrink:0}},"✎"),
+                      React.createElement("span",{style:{fontSize:13,color:"#555",lineHeight:1.6,flex:1}},note.text),
+                      React.createElement("span",{onClick:()=>deleteNote(note.id),style:{fontSize:11,color:"#ccc",cursor:"pointer",flexShrink:0}},"✕")
+                    ))
+                  ),
+                  React.createElement("div",{style:{display:"flex",gap:8}},
+                    React.createElement("input",{value:newsNoteInput[n.t]||"",onChange:e=>setNewsNoteInput(p=>({...p,[n.t]:e.target.value})),onKeyDown:e=>{if(e.key==="Enter")addNewsNote(n.t);},placeholder:"记录想法...",style:{flex:1,border:"none",borderBottom:"1px solid #E8E4DD",background:"transparent",padding:"8px 0",fontSize:13,outline:"none",color:"#1a1a1a"}}),
+                    (newsNoteInput[n.t]||"").trim()&&React.createElement("button",{onClick:()=>addNewsNote(n.t),style:{...s.btn,alignSelf:"flex-end"}},"保存")
+                  )
+                )
+              )
+            );
+          })
+        )
+      ),
+
+      // NOTES PAGE
+      page==="notes"&&React.createElement("div",{style:{paddingTop:16,paddingBottom:40}},
+        React.createElement("div",{style:{marginBottom:24}},
+          React.createElement("textarea",{value:freeNoteInput,onChange:e=>setFreeNoteInput(e.target.value),placeholder:"记录独立的思考、复盘、新认知...",rows:3,style:{width:"100%",border:"1.5px solid #E8E4DD",borderRadius:8,padding:"12px 14px",fontSize:14,lineHeight:1.7,background:"white",outline:"none",color:"#1a1a1a"},onFocus:e=>{e.target.style.borderColor=OC},onBlur:e=>{e.target.style.borderColor="#E8E4DD"}}),
+          freeNoteInput.trim()&&React.createElement("div",{style:{display:"flex",justifyContent:"flex-end",marginTop:8}},
+            React.createElement("button",{onClick:addFreeNote,style:{...s.btn,padding:"6px 16px",fontSize:13}},"保存")
+          )
+        ),
+        allNotes.map(note=>React.createElement("div",{key:note.id,style:{padding:"14px 0",borderBottom:"1px solid #F0EDE8",animation:"enter 0.3s ease"}},
+          editingNoteId===note.id?
+            React.createElement("div",null,
+              React.createElement("textarea",{value:editingNoteText,onChange:e=>setEditingNoteText(e.target.value),rows:2,style:{width:"100%",border:`1.5px solid ${OC}`,borderRadius:6,padding:"10px 12px",fontSize:14,lineHeight:1.7,outline:"none",color:"#1a1a1a",background:"white"}}),
+              React.createElement("div",{style:{display:"flex",gap:8,marginTop:8,justifyContent:"flex-end"}},
+                React.createElement("button",{onClick:()=>setEditingNoteId(null),style:{background:"none",border:"1px solid #ddd",borderRadius:6,padding:"5px 12px",fontSize:12,color:"#999",cursor:"pointer",fontFamily:"inherit"}},"取消"),
+                React.createElement("button",{onClick:saveEditNote,style:{...s.btn,padding:"5px 12px",fontSize:12}},"保存")
+              )
+            ):
+            React.createElement(React.Fragment,null,
+              React.createElement("p",{style:{fontSize:14,color:"#333",lineHeight:1.8}},note.text),
+              React.createElement("div",{style:{display:"flex",gap:8,marginTop:8,alignItems:"center",flexWrap:"wrap"}},
+                React.createElement("span",{style:{fontSize:11,color:"#bbb"}},new Date(note.ts).toLocaleDateString("zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})),
+                note.newsTitle&&React.createElement("span",{style:{fontSize:11,color:OC,background:OC_L,padding:"2px 8px",borderRadius:4}},"📌 "+note.newsTitle),
+                React.createElement("div",{style:{marginLeft:"auto",display:"flex",gap:10}},
+                  React.createElement("span",{onClick:()=>startEditNote(note),style:{fontSize:11,color:"#bbb",cursor:"pointer"}},"编辑"),
+                  React.createElement("span",{onClick:()=>deleteNote(note.id),style:{fontSize:11,color:"#dbb",cursor:"pointer"}},"删除")
+                )
+              )
+            )
+        )),
+        allNotes.length===0&&React.createElement("div",{style:{textAlign:"center",padding:"48px 0",color:"#ccc",fontSize:14}},"还没有笔记")
+      ),
+
+      // PLANS PAGE
+      page==="plans"&&React.createElement("div",{style:{paddingTop:16,paddingBottom:40}},
+        React.createElement("div",{style:{display:"flex",gap:8,marginBottom:24}},
+          React.createElement("input",{value:newPlanText,onChange:e=>setNewPlanText(e.target.value),onKeyDown:e=>{if(e.key==="Enter")addPlan();},placeholder:"添加新计划...",style:{flex:1,border:"none",borderBottom:"1.5px solid #E8E4DD",padding:"10px 0",fontSize:14,background:"transparent",outline:"none",color:"#1a1a1a"},onFocus:e=>{e.target.style.borderBottomColor=OC},onBlur:e=>{e.target.style.borderBottomColor="#E8E4DD"}}),
+          newPlanText.trim()&&React.createElement("button",{onClick:addPlan,style:{...s.btn,padding:"6px 14px",fontSize:13,alignSelf:"flex-end"}},"添加")
+        ),
+        plans.length>0&&(()=>{const done=plans.filter(p=>p.done).length;const pct=Math.round(done/plans.length*100);return React.createElement("div",{style:{marginBottom:20}},
+          React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:6}},
+            React.createElement("span",{style:{fontSize:12,color:"#aaa"}},`${done} / ${plans.length} 完成`),
+            React.createElement("span",{style:{fontSize:12,color:"#aaa"}},`${pct}%`)
+          ),
+          React.createElement("div",{style:{height:3,background:"#EDEBE7",borderRadius:2}},
+            React.createElement("div",{style:{height:"100%",borderRadius:2,background:OC,width:`${pct}%`,transition:"width 0.3s"}})
+          )
+        );})(),
+        plans.filter(p=>!p.done).map(plan=>React.createElement("div",{key:plan.id,style:{display:"flex",alignItems:"flex-start",gap:10,padding:"12px 0",borderBottom:"1px solid #F5F3EF"}},
+          React.createElement("div",{onClick:()=>togglePlan(plan.id),style:{width:18,height:18,borderRadius:5,flexShrink:0,marginTop:1,border:`1.5px solid ${OC}40`,cursor:"pointer"}}),
+          React.createElement("div",{style:{flex:1}},
+            editingPlanId===plan.id?
+              React.createElement("div",{style:{display:"flex",gap:8}},
+                React.createElement("input",{value:editingPlanText,onChange:e=>setEditingPlanText(e.target.value),onKeyDown:e=>{if(e.key==="Enter")saveEditPlan();},autoFocus:true,style:{flex:1,border:"none",borderBottom:`1.5px solid ${OC}`,padding:"4px 0",fontSize:14,outline:"none",background:"transparent",color:"#1a1a1a"}}),
+                React.createElement("button",{onClick:saveEditPlan,style:s.btnSm},"保存"),
+                React.createElement("button",{onClick:()=>setEditingPlanId(null),style:s.btnCancel},"取消")
+              ):
+              React.createElement("span",{style:{fontSize:14,color:"#333",lineHeight:1.6}},plan.text)
+          ),
+          editingPlanId!==plan.id&&React.createElement("div",{style:{display:"flex",gap:10,flexShrink:0}},
+            React.createElement("span",{onClick:()=>startEditPlan(plan),style:{fontSize:11,color:"#bbb",cursor:"pointer"}},"编辑"),
+            React.createElement("span",{onClick:()=>deletePlan(plan.id),style:{fontSize:11,color:"#dbb",cursor:"pointer"}},"删除")
+          )
+        )),
+        plans.filter(p=>p.done).length>0&&React.createElement("div",{style:{marginTop:20}},
+          React.createElement("div",{style:{fontSize:12,color:"#bbb",fontWeight:500,padding:"8px 0",letterSpacing:"0.04em"}},"已完成"),
+          plans.filter(p=>p.done).map(plan=>React.createElement("div",{key:plan.id,style:{display:"flex",alignItems:"flex-start",gap:10,padding:"10px 0"}},
+            React.createElement("div",{onClick:()=>togglePlan(plan.id),style:{width:18,height:18,borderRadius:5,flexShrink:0,marginTop:1,background:OC,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}},
+              React.createElement("span",{style:{color:"white",fontSize:10}},"✓")
+            ),
+            React.createElement("span",{style:{fontSize:14,color:"#bbb",lineHeight:1.6,textDecoration:"line-through",flex:1}},plan.text),
+            React.createElement("span",{onClick:()=>deletePlan(plan.id),style:{fontSize:11,color:"#dbb",cursor:"pointer",flexShrink:0}},"删除")
+          ))
+        ),
+        plans.length===0&&React.createElement("div",{style:{textAlign:"center",padding:"48px 0",color:"#ccc",fontSize:14}},"还没有计划")
+      ),
+
+      // Footer
+      React.createElement("div",{style:{borderTop:"1px solid #EDEBE7",padding:"14px 0 32px",textAlign:"center"}},
+        React.createElement("div",{style:{fontSize:11,color:"#bbb",letterSpacing:"0.03em"}},"五维情报站"),
+        React.createElement("div",{style:{fontSize:11,color:"#ccc",marginTop:4}},"林钢专属 · Lilyhao 制作")
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
